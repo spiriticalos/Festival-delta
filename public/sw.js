@@ -1,9 +1,9 @@
-const CACHE = 'bohemians-v12';
+const CACHE = 'bohemians-v13';
 const STATIC = [
   '/',
   '/ro/',
-  '/css/style.css?v=20261014b',
-  '/js/main.js?v=20261014b',
+  '/css/style.css?v=20261218a',
+  '/js/main.js?v=20261218a',
   '/images/bohemians-festival-crowd-sunflower-stage-night.webp',
   '/images/bohemians-festival-crowd-sunflower-stage-night-mobile.webp',
   '/images/the-bohemians-festival-logo-400.webp',

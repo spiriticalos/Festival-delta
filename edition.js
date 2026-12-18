@@ -11,9 +11,23 @@ const DEFAULTS = {
   lineup_year:    '2026',                 // year of the artists currently in the DB
   recap_year:     '2025',                 // year of the aftermovie in "How It Was"
   recap_video_id: 'BAnWvS4GAW8',
-  festival_date:  '2026-06-18T12:00:00',  // start of the most recent dated edition (4 days long)
+  festival_date:  '2027-06-17T12:00:00',  // start of the most recent dated edition (5 days, 4 nights)
 };
 const KEYS = Object.keys(DEFAULTS);
+
+const TICKETS_URL = 'https://www.kompostor.ro/evenimente/13855-the-bohemians-music-travel-festival-2027';
+
+// Artists of earlier editions (the latest one is the photo grid, from the DB)
+const PAST_LINEUPS = {
+  2023: ['David Jackson', 'DSF', 'Eelke Kleijn', 'Gorje Hewek', 'Afgo & Lemon', 'Alex Babescu', 'Captain Midnight', 'Dobrikan', 'Kristopher', 'M.A.U.', 'Mihai Popoviciu', 'Nopame', 'Optick', 'Rhem', 'The Model', 'Tieftoner'],
+  2024: ['Beard2Beard', 'Diass', 'DSF', 'Lost Desert', 'Shai T', 'Adrian Eftimie', 'Afgo & Lemon', 'Dobrikan', 'Emotional Tourist', 'Hupca', 'Kristopher', 'Laura Musuroaea & Bogdan Urucu', 'Miguel', 'Navala', 'Optick', 'Rhem'],
+  2025: ['Andrey Pushkarev', 'Budakid', 'Linus Eliasson', 'Afgo & Lemon', 'Alex Rosieanu', 'Cesar Bitlan', 'Christian Lepah', 'Daniel Draghici', 'Deny', 'Dobrikan', 'Emotional Tourist', 'Epianof & IHLE', 'Feeghea', 'Golan Hybrid', 'Kristopher', 'Kub', 'Leonard', 'M.A.U.', 'MoonSound', 'Navala', 'Nopame', 'Pixar Stelar', 'Radu Mirica', 'Rhem', 'Rosario Internullo', 'Roxana Seksi', 'Skinny', 'Solace'],
+};
+const pastLineupsHtml = lineupYear => Object.entries(PAST_LINEUPS)
+  .filter(([y]) => Number(y) < lineupYear)
+  .sort(([a], [b]) => b - a)
+  .map(([y, names]) => `<h4 class="lineup-past-year">${y}</h4><p class="lineup-past-names">${names.join(' · ').replace(/&/g, '&amp;')}</p>`)
+  .join('');
 
 let source = () => ({});
 const use = fn => { source = fn; };
@@ -59,7 +73,7 @@ function settings() {
 function vars(lang) {
   const s = settings();
   const numberOf = y => s.number - (s.year - y);
-  const end = new Date(s.start.getTime() + 3 * 86400000);
+  const end = new Date(s.start.getTime() + 4 * 86400000);
   const datedYear = s.start.getUTCFullYear();
   const current = datedYear === s.year;           // dates for the upcoming edition are set
   const eventYear = current ? s.year : datedYear; // JSON-LD event: upcoming if dated, else the last one
@@ -90,6 +104,8 @@ function vars(lang) {
     eventDates:      dateRange(s.start, end, lang),
     eventPerformers: JSON.stringify(s.lineup === eventYear
       ? s.artists.map(name => ({ '@type': 'MusicGroup', name })) : []).replace(/</g, '\\u003c'),
+    ticketsUrl:      TICKETS_URL,
+    pastLineups:     pastLineupsHtml(s.lineup),
     copyrightYear:   String(new Date().getUTCFullYear()),
   };
 }

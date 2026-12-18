@@ -149,6 +149,20 @@ function initScrollAnimations() {
 const emailInput = document.getElementById('emailInput');
 const emailBtn   = document.getElementById('emailBtn');
 
+function subscribeFailed(key) {
+  emailBtn.disabled    = false;
+  emailBtn.textContent = I18N['js.notifyMe'];
+  let p = document.getElementById('emailError');
+  if (!p) {
+    p = document.createElement('p');
+    p.id = 'emailError';
+    p.className = 'email-error';
+    p.setAttribute('role', 'alert');
+    document.getElementById('emailForm').after(p);
+  }
+  p.textContent = I18N[key];
+}
+
 if (emailBtn) {
   emailBtn.addEventListener('click', async () => {
     const val   = emailInput.value.trim();
@@ -171,7 +185,7 @@ if (emailBtn) {
         headers: { 'Content-Type': 'application/json' },
         body:    JSON.stringify({ email: val, lang: LANG }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (data.success) {
         // Conversion signal for GTM (GA4 key event / ads) — no email or other personal data
         (window.dataLayer = window.dataLayer || []).push({ event: 'newsletter_signup', signup_language: LANG });
@@ -180,12 +194,10 @@ if (emailBtn) {
         p.textContent = I18N['js.subscribed'];
         document.getElementById('emailForm').replaceWith(p);
       } else {
-        emailBtn.disabled    = false;
-        emailBtn.textContent = I18N['js.notifyMe'];
+        subscribeFailed(res.status === 429 ? 'js.subscribeLimit' : 'js.subscribeError');
       }
     } catch {
-      emailBtn.disabled    = false;
-      emailBtn.textContent = I18N['js.notifyMe'];
+      subscribeFailed('js.subscribeError');
     }
   });
 }

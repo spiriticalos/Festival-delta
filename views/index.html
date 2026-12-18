@@ -80,6 +80,7 @@
     },
     "image": "https://thebohemiansociety.ro/images/bohemians-social-preview.jpg",
     "performer": {{eventPerformers}},
+    "offers": { "@type": "Offer", "url": "{{ticketsUrl}}", "availability": "https://schema.org/InStock" },
     "organizer": { "@id": "https://thebohemiansociety.ro/#organization" },
     "superEvent": { "@id": "https://thebohemiansociety.ro/#festival" },
     "description": "{{j:schema.eventDescription}}"
@@ -259,7 +260,7 @@
   <link rel="preconnect" href="https://img.youtube.com" />
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400&family=Italianno&family=Nunito:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400&family=Italianno&family=Nunito:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" />
-  <link rel="stylesheet" href="/css/style.css?v=20261014b" />
+  <link rel="stylesheet" href="/css/style.css?v=20261218a" />
 
   <!-- Favicon & PWA -->
   <link rel="icon" href="/images/sun-icon.svg" type="image/svg+xml" />
@@ -302,7 +303,7 @@
         <li><a href="#editia-trecuta">{{recapYear}}</a></li>
         <li class="nav-lang"><a href="/" hreflang="en" lang="en" class="{{active:en}}">EN</a><span aria-hidden="true">/</span><a href="/ro/" hreflang="ro" lang="ro" class="{{active:ro}}">RO</a></li>
         <li>
-          <a href="#contact" class="btn-buy nav-cta">{{nav.cta}}</a>
+          <a href="{{ticketsUrl}}" target="_blank" rel="noopener noreferrer" class="btn-buy nav-cta">{{nav.cta}}</a>
         </li>
       </ul>
 
@@ -320,7 +321,7 @@
         <li><a href="#editia-trecuta" class="nav-mobile-link">{{recapYear}}</a></li>
         <li class="nav-lang nav-lang--mobile"><a href="/" hreflang="en" lang="en" class="{{active:en}}">EN</a><span aria-hidden="true">/</span><a href="/ro/" hreflang="ro" lang="ro" class="{{active:ro}}">RO</a></li>
         <li>
-          <a href="#contact" class="btn-buy nav-mobile-btn">{{nav.cta}}</a>
+          <a href="{{ticketsUrl}}" target="_blank" rel="noopener noreferrer" class="btn-buy nav-mobile-btn">{{nav.cta}}</a>
         </li>
       </ul>
     </div>
@@ -377,7 +378,7 @@
     </div>
 
     <div class="hero-bottom">
-      <a href="#contact" class="btn-buy btn-buy--hero">
+      <a href="{{ticketsUrl}}" target="_blank" rel="noopener noreferrer" class="btn-buy btn-buy--hero">
         {{nav.cta}}
       </a>
 <p class="hero-note"><img class="sun-icon" src="/images/sun-icon.svg" width="44" height="28" alt="" aria-hidden="true"> {{hero.note}}</p>
@@ -449,13 +450,13 @@
       </div>
       <div class="gallery-stage">
         <div class="gallery-marquee-wrap">
-          <div class="gallery-skeleton" aria-hidden="true">
+          <!--gallery:start--><div class="gallery-skeleton" aria-hidden="true">
             <div class="gallery-skeleton-item"></div>
             <div class="gallery-skeleton-item"></div>
             <div class="gallery-skeleton-item"></div>
             <div class="gallery-skeleton-item"></div>
           </div>
-          <div class="gallery-marquee" id="gallery-grid"></div>
+          <div class="gallery-marquee" id="gallery-grid"></div><!--gallery:end-->
         </div>
         <div class="gallery-overlay-text" aria-hidden="true">
           <p>{{gallery.overlay1}}</p>
@@ -541,6 +542,11 @@
           <div class="lineup-card"><span class="lineup-q">?</span></div>
           <div class="lineup-card"><span class="lineup-q">?</span></div>
         <!--lineup:end--></div>
+
+        <div class="lineup-past">
+          <h3 class="lineup-past-heading">{{lineup.past}}</h3>
+          {{pastLineups}}
+        </div>
 
         <div class="lineup-social">
           <a href="https://www.instagram.com/the_bohemian_society/"
@@ -734,7 +740,7 @@
               <a href="https://maps.google.com/?q=Green+Village+Resort+Sfantu+Gheorghe+Delta+Dunarii+Romania"
                  target="_blank" rel="noopener noreferrer"
                  class="cazare-maps-link">📍 Sfântu Gheorghe, Delta Dunării</a>
-              <a href="https://www.greenvillage.ro/"
+              <a href="https://www.greenvillage.ro/oferte-speciale/the-bohemians/"
                  target="_blank" rel="noopener noreferrer"
                  class="btn-primary cazare-btn">{{stay.book}}</a>
             </div>
@@ -803,7 +809,7 @@
               <span class="cazare-tag">{{stay.tag4}}</span>
               <h3 class="cazare-title">{{stay.title4}}</h3>
               <p class="cazare-text">{{stay.text4}}</p>
-              <a href="https://www.turistinfo.ro/sfantu_gheorghe/cazare-hoteluri-vile-pensiuni-sfantu_gheorghe.html?fbclid=IwAR0aguJst4ozDt40STRz5tlgSX8PzLBcJbBQtkdq-R6zOkg8NBnxfE1e9sg"
+              <a href="https://www.turistinfo.ro/sfantu_gheorghe/cazare-hoteluri-vile-pensiuni-sfantu_gheorghe.html"
                  target="_blank" rel="noopener noreferrer"
                  class="btn-primary cazare-btn">{{stay.browse}}</a>
             </div>
@@ -1156,7 +1162,7 @@
             <a href="https://www.facebook.com/theBohemiansSociety"
                target="_blank" rel="noopener noreferrer">Facebook</a>
           </div>
-          <a href="#contact" class="btn-primary footer-cta">{{nav.cta}}</a>
+          <a href="{{ticketsUrl}}" target="_blank" rel="noopener noreferrer" class="btn-primary footer-cta">{{nav.cta}}</a>
         </div>
 
       </div>
@@ -1169,11 +1175,11 @@
   <button class="back-to-top" id="backToTop" aria-label="{{a:ui.backToTop}}">↑</button>
 
   <div class="sticky-bar">
-    <a href="#contact" class="sticky-bar-link">{{sticky.cta}}</a>
+    <a href="{{ticketsUrl}}" target="_blank" rel="noopener noreferrer" class="sticky-bar-link">{{sticky.cta}}</a>
   </div>
 
   <script>window.I18N = {{i18nJson}};</script>
-  <script src="/js/main.js?v=20261014b" defer></script>
+  <script src="/js/main.js?v=20261218a" defer></script>
 
   <!-- ═══════════════════════════════════════════
        COOKIE CONSENT

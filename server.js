@@ -148,6 +148,10 @@ function rateLimit(req, res, next) {
   next();
 }
 
+// Production sits behind Cloudflare → Fly proxy. Without this, req.ip is the proxy (one shared rate-limit
+// bucket for every visitor) and req.secure is false (the secure session cookie is never sent → admin login fails).
+if (IS_PROD) app.set('trust proxy', 2);
+
 // ── www → non-www redirect ──────────────────────────────────
 if (IS_PROD) {
   app.use((req, res, next) => {
@@ -228,12 +232,15 @@ const RENAMED_IMAGES = {
 };
 app.use((req, res, next) => RENAMED_IMAGES[req.path] ? res.redirect(301, RENAMED_IMAGES[req.path]) : next());
 
+// Helmet's default "same-origin" stops other sites (event listings, articles) from showing our photos
+const allowEmbedding = res => res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+
 // Images cached 30 days, JS/CSS 7 days, HTML no-cache
 if (IS_PROD) {
-  app.use('/images/uploads', express.static(UPLOADS_DIR, { maxAge: '30d', immutable: true }));
+  app.use('/images/uploads', express.static(UPLOADS_DIR, { maxAge: '30d', immutable: true, setHeaders: allowEmbedding }));
 }
 app.use('/images', express.static(path.join(__dirname, 'public/images'), {
-  maxAge: '30d', immutable: true,
+  maxAge: '30d', immutable: true, setHeaders: allowEmbedding,
 }));
 app.use('/css', express.static(path.join(__dirname, 'public/css'), { maxAge: '7d' }));
 app.use('/js',  express.static(path.join(__dirname, 'public/js'),  { maxAge: '7d' }));
@@ -258,8 +265,28 @@ function lineupHtml(lang) {
   }
 }
 
+// Gallery is server-rendered too (same markup as loadGallery in main.js, which then doubles it for the marquee):
+// /api/ is disallowed in robots.txt, so crawlers never see what JS fetches.
+function galleryHtml(lang) {
+  try {
+    const items = db.prepare('SELECT * FROM gallery WHERE image_path IS NOT NULL ORDER BY created_at DESC').all();
+    if (!items.length) return null;
+    const suffix = i18n.text(lang, 'js.photoAltSuffix');
+    return '<div class="gallery-marquee" id="gallery-grid">' + items.map(withVariant).map((item, i) => {
+      const caption = (lang === 'ro' && item.caption_ro) || item.caption;
+      return `
+            <div class="gallery-item" data-index="${i}">
+              <img src="${escHtml(item.thumb_path || item.image_path)}" alt="${escHtml(caption ? caption + ' — ' + suffix : suffix)}" loading="${i < 4 ? 'eager' : 'lazy'}" decoding="async" />
+              ${caption ? `<div class="gallery-caption">${escHtml(caption)}</div>` : ''}
+            </div>`;
+    }).join('') + '\n          </div>';
+  } catch (e) {
+    return null; // DB unavailable — skeleton stays, JS will load it
+  }
+}
+
 const sendPage = lang => (req, res) =>
-  res.set('Cache-Control', 'public, max-age=0').type('html').send(i18n.render(lang, lineupHtml(lang)));
+  res.set('Cache-Control', 'public, max-age=0').type('html').send(i18n.render(lang, lineupHtml(lang), galleryHtml(lang)));
 
 app.use((req, res, next) => {
   if (req.path === '/ro') return res.redirect(301, '/ro/' + req.url.slice(3));
@@ -292,8 +319,8 @@ const sendText = build => (req, res) =>
 
 app.get('/llms.txt',          sendText(() => llms.summary('en', artistNames())));
 app.get('/ro/llms.txt',       sendText(() => llms.summary('ro', artistNames())));
-app.get('/llms-full.txt',     sendText(() => llms.full('en', lineupHtml('en'))));
-app.get('/ro/llms-full.txt',  sendText(() => llms.full('ro', lineupHtml('ro'))));
+app.get('/llms-full.txt',     sendText(() => llms.full('en', lineupHtml('en'), galleryHtml('en'))));
+app.get('/ro/llms-full.txt',  sendText(() => llms.full('ro', lineupHtml('ro'), galleryHtml('ro'))));
 
 // Sitemap with hreflang alternates and every image (page images + gallery + artists from the DB)
 const SITE = 'https://thebohemiansociety.ro';
@@ -663,7 +690,7 @@ function scheduleDailyBackup() {
   const msUntil = next - now;
 
   setTimeout(async () => {
-    const backupDir  = path.join(__dirname, 'backups');
+    const backupDir  = IS_PROD ? '/data/backups' : path.join(__dirname, 'backups'); // on the volume, survives deploys
     if (!fs.existsSync(backupDir)) fs.mkdirSync(backupDir);
     const backupFile = path.join(backupDir, `festival-${new Date().toISOString().slice(0, 10)}.db`);
     try {

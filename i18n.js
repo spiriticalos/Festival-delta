@@ -63,11 +63,12 @@ function fill(template, lang, extra = {}) {
   });
 }
 
-function render(lang, lineupHtml) {
+function render(lang, lineupHtml, galleryHtml) {
   let html = fill(TEMPLATE, lang);
   // A past-dated MusicEvent tells bots the festival already happened; skip it until the next edition is dated
   if (!edition.vars(lang).currentDates) html = html.replace(/<!--event:start-->[\s\S]*?<!--event:end-->/, '');
   if (lineupHtml) html = html.replace(/<!--lineup:start-->[\s\S]*?<!--lineup:end-->/, lineupHtml);
+  if (galleryHtml) html = html.replace(/<!--gallery:start-->[\s\S]*?<!--gallery:end-->/, galleryHtml);
   return html;
 }
 

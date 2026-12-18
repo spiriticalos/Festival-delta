@@ -809,6 +809,26 @@ body {
   line-height: 1;
 }
 
+.lineup-past {
+  max-width: 820px;
+  margin: 56px auto 0;
+}
+
+.lineup-past-heading,
+.lineup-past-year {
+  font-family: 'Playfair Display', serif;
+  color: var(--text);
+}
+
+.lineup-past-heading { font-size: 1.5rem; }
+.lineup-past-year    { font-size: 1.1rem; margin-top: 20px; }
+
+.lineup-past-names {
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--text-muted);
+}
+
 .lineup-social {
   display: flex;
   align-items: center;
@@ -2101,6 +2121,12 @@ body {
   color: rgba(255, 255, 255, 0.6);
   margin-top: 12px;
   font-size: 12px;
+}
+
+.email-error {
+  font-size: 0.95rem;
+  color: #ffb4a8;
+  padding-top: 12px;
 }
 
 .email-success {

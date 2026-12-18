@@ -48,9 +48,9 @@ function htmlToMarkdown(html) {
   return s.split('\n').map(l => l.replace(/[ \t]+/g, ' ').trim()).join('\n').replace(/\n{3,}/g, '\n\n').trim();
 }
 
-function full(lang, lineupHtml) {
+function full(lang, lineupHtml, galleryHtml) {
   return `# ${toText(text(lang, 'meta.title'))}\n\n> ${toText(text(lang, 'meta.description'))}\n\n${STRINGS[lang]['meta.canonical']}\n\n`
-    + htmlToMarkdown(render(lang, lineupHtml)) + '\n';
+    + htmlToMarkdown(render(lang, lineupHtml, galleryHtml)) + '\n';
 }
 
 module.exports = { summary, full };

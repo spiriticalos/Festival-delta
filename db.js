@@ -43,6 +43,13 @@ const insertSetting = db.prepare('INSERT OR IGNORE INTO settings (key, value) VA
   ['early_bird_active', '0'],
   ...Object.entries(require('./edition').DEFAULTS),
 ].forEach(([k, v]) => insertSetting.run(k, v));
+// 2027 dates announced: move databases still on the 2026 date (a date set in admin is left alone)
+db.prepare("UPDATE settings SET value = ? WHERE key = 'festival_date' AND value = '2026-06-18T12:00:00'")
+  .run(require('./edition').DEFAULTS.festival_date);
+
+// Seeds run once per database. Re-seeding on every start brought back artists / photos deleted in admin
+// (with broken images, since their files were removed).
+const firstRun = !db.prepare("SELECT 1 FROM settings WHERE key = 'seeded'").get();
 
 // ── Seed artists (by name — never creates duplicates) ──────
 const insertArtist = db.prepare(
@@ -65,7 +72,12 @@ const insertArtist = db.prepare(
   ['Emann',           'Electronic', '/images/uploads/artist-emann.webp'],
   ['Kristopher',      'Electronic', '/images/uploads/artist-kristopher.webp'],
   ['Zamfirov',        'Electronic', '/images/uploads/artist-zamfirov.webp'],
-].forEach(([name, genre, image_path]) => insertArtist.run(name, genre, image_path, name));
+  // Not in uploads/: that folder is only copied to the production volume on its first start
+  ['Deny',            'Electronic', '/images/artists/artist-deny.webp'],
+  ['Egonostas',       'Electronic', '/images/artists/artist-egonostas.webp'],
+  ['Kub',             'Electronic', null],
+  ['Navala',          'Electronic', '/images/artists/artist-navala.webp'],
+].forEach(([name, genre, image_path]) => firstRun && insertArtist.run(name, genre, image_path, name));
 
 // Remove Oscar if still present from old seed
 db.prepare("DELETE FROM artists WHERE name = 'Oscar'").run();
@@ -98,7 +110,8 @@ const insertGallery = db.prepare(
   [21, 'community','/images/uploads/bohemians-festival-hands-up-red-glow.webp',           'Hands up'],
   [22, 'community','/images/uploads/bohemians-festival-woman-dancing-hat.webp',           'Free spirit'],
   [23, 'community','/images/uploads/bohemians-festival-bohemian-woman-red.webp',          'Bohemian soul'],
-].forEach(([id, section, image_path, caption]) => insertGallery.run(id, section, image_path, caption));
+].forEach(([id, section, image_path, caption]) => firstRun && insertGallery.run(id, section, image_path, caption));
+insertSetting.run('seeded', '1');
 
 // ── Romanian columns for admin-managed text (site falls back to EN when empty) ──
 function addColumn(table, column) {
